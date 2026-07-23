@@ -9,22 +9,25 @@ clusterBy: ["segment", "country_name", "product_name"]
 tags: ["reporting", "finance"]
 }
 SELECT
-f.Segment                                       AS segment,
-f.Country                                       AS country_name,
-FARM_FINGERPRINT(LOWER(f.Country))              AS country_key,
-f.Product                                       AS product_name,
-FARM_FINGERPRINT(LOWER(f.Product))              AS product_key,
-f.Year                                          AS fiscal_year,
-f.Month_Number                                  AS fiscal_month,
-f.Month_Name                                    AS month_name,
-DATE(f.Year, f.Month_Number, 1)                 AS period_date,
-UNIX_DATE(DATE(f.Year, f.Month_Number, 1))      AS period_key,
-f.Units_Sold                                    AS units_sold,
-f.Gross_Sales                                   AS gross_sales,
-f.Discounts                                     AS discounts,
-f.Sales                                         AS net_sales,
-f.COGS                                          AS cost_of_goods,
-f.Profit                                        AS profit,
-SAFE_DIVIDE(f.Profit, f.Sales)                  AS profit_margin
+f.Segment                                                  AS segment,
+f.Country                                                  AS country_name,
+FARM_FINGERPRINT(LOWER(f.Country))                         AS country_key,
+TRIM(f.` Product `)                                        AS product_name,
+FARM_FINGERPRINT(LOWER(TRIM(f.` Product `)))                AS product_key,
+f.Year                                                     AS fiscal_year,
+f.`Month Number`                                           AS fiscal_month,
+f.` Month Name`                                            AS month_name,
+DATE(f.Year, f.`Month Number`, 1)                          AS period_date,
+UNIX_DATE(DATE(f.Year, f.`Month Number`, 1))               AS period_key,
+SAFE_CAST(REPLACE(REPLACE(REPLACE(REPLACE(TRIM(f.` Units Sold`), '$', ''), ',', ''), '(', '-'), ')', '') AS FLOAT64)  AS units_sold,
+SAFE_CAST(REPLACE(REPLACE(REPLACE(REPLACE(TRIM(f.` Gross Sales`), '$', ''), ',', ''), '(', '-'), ')', '') AS FLOAT64) AS gross_sales,
+SAFE_CAST(REPLACE(REPLACE(REPLACE(REPLACE(TRIM(f.Discounts), '$', ''), ',', ''), '(', '-'), ')', '') AS FLOAT64)     AS discounts,
+SAFE_CAST(REPLACE(REPLACE(REPLACE(REPLACE(TRIM(f.` Sales`), '$', ''), ',', ''), '(', '-'), ')', '') AS FLOAT64)      AS net_sales,
+SAFE_CAST(REPLACE(REPLACE(REPLACE(REPLACE(TRIM(f.COGS), '$', ''), ',', ''), '(', '-'), ')', '') AS FLOAT64)          AS cost_of_goods,
+SAFE_CAST(REPLACE(REPLACE(REPLACE(REPLACE(TRIM(f.Profit), '$', ''), ',', ''), '(', '-'), ')', '') AS FLOAT64)        AS profit,
+SAFE_DIVIDE(
+  SAFE_CAST(REPLACE(REPLACE(REPLACE(REPLACE(TRIM(f.Profit), '$', ''), ',', ''), '(', '-'), ')', '') AS FLOAT64),
+  SAFE_CAST(REPLACE(REPLACE(REPLACE(REPLACE(TRIM(f.` Sales`), '$', ''), ',', ''), '(', '-'), ')', '') AS FLOAT64)
+)                                                           AS profit_margin
 FROM ${ref("raw_financials")} f
-WHERE f.Sales IS NOT NULL
+WHERE f.` Sales` IS NOT NULL

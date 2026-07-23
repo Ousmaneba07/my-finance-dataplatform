@@ -5,8 +5,8 @@ name: "dim_product",
 description: "Référentiel des produits"
 }
 SELECT DISTINCT
-Product                              AS product_name,
-Segment                              AS segment,
-FARM_FINGERPRINT(LOWER(Product))     AS product_key
+TRIM(` Product `)                              AS product_name,
+Segment                                       AS segment,
+FARM_FINGERPRINT(LOWER(TRIM(` Product `)))     AS product_key
 FROM ${ref("raw_financials")}
-WHERE Product IS NOT NULL
+WHERE ` Product ` IS NOT NULL
