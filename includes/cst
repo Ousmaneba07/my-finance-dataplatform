@@ -1,0 +1,4 @@
+const source_project = dataform.projectConfig.vars.source_project;
+const dataset_source = dataform.projectConfig.vars.dataset_source;
+const dataset_reporting = dataform.projectConfig.vars.dataset_reporting;
+module.exports = { source_project, dataset_source, dataset_reporting };

@@ -1,0 +1,8 @@
+defaultLocation: europe-west9
+defaultProject: my-first-project-501014
+dataformCoreVersion: 3.0.0
+vars:
+  env: dev
+  dataset_source: ds_source_finance
+  dataset_reporting: ds_reporting_finance
+  source_project: my-first-project-501014

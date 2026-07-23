@@ -1,0 +1,14 @@
+config {
+type: "view",
+schema: dataform.projectConfig.vars.dataset_reporting,
+name: "dim_calendar",
+description: "Calendrier fiscal"
+}
+SELECT DISTINCT
+Year                                          AS fiscal_year,
+Month_Number                                  AS fiscal_month,
+Month_Name                                    AS month_name,
+DATE(Year, Month_Number, 1)                   AS period_date,
+UNIX_DATE(DATE(Year, Month_Number, 1))        AS period_key
+FROM ${ref("raw_financials")}
+WHERE Year IS NOT NULL

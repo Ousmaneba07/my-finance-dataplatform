@@ -1,0 +1,30 @@
+config {
+type: "table",
+schema: dataform.projectConfig.vars.dataset_reporting,
+name: "mart_finance",
+description: "Table de faits financières — ventes, coûts, bénéfices",
+bigquery: {partitionBy: "period_date",
+clusterBy: ["segment", "country_name", "product_name"]
+},
+tags: ["reporting", "finance"]
+}
+SELECT
+f.Segment                                       AS segment,
+f.Country                                       AS country_name,
+FARM_FINGERPRINT(LOWER(f.Country))              AS country_key,
+f.Product                                       AS product_name,
+FARM_FINGERPRINT(LOWER(f.Product))              AS product_key,
+f.Year                                          AS fiscal_year,
+f.Month_Number                                  AS fiscal_month,
+f.Month_Name                                    AS month_name,
+DATE(f.Year, f.Month_Number, 1)                 AS period_date,
+UNIX_DATE(DATE(f.Year, f.Month_Number, 1))      AS period_key,
+f.Units_Sold                                    AS units_sold,
+f.Gross_Sales                                   AS gross_sales,
+f.Discounts                                     AS discounts,
+f.Sales                                         AS net_sales,
+f.COGS                                          AS cost_of_goods,
+f.Profit                                        AS profit,
+SAFE_DIVIDE(f.Profit, f.Sales)                  AS profit_margin
+FROM ${ref("raw_financials")} f
+WHERE f.Sales IS NOT NULL

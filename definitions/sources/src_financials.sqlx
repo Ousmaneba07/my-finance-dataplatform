@@ -1,0 +1,6 @@
+config {
+type: "declaration",
+schema: dataform.projectConfig.vars.dataset_source,
+name: "raw_financials",
+description: "Données financières brutes chargées depuis Kaggle"
+}
