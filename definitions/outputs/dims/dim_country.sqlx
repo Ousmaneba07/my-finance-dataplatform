@@ -5,7 +5,7 @@ name: "dim_country",
 description: "Référentiel des pays"
 }
 SELECT DISTINCT
-Country                              AS country_name,
-FARM_FINGERPRINT(LOWER(Country))     AS country_key
-FROM ${ref("raw_financials")}
-WHERE Country IS NOT NULL
+country                              AS country_name,
+FARM_FINGERPRINT(LOWER(country))     AS country_key
+FROM ${ref("stg_financials")}
+WHERE country IS NOT NULL

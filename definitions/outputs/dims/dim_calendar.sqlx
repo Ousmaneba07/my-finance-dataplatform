@@ -5,10 +5,10 @@ name: "dim_calendar",
 description: "Calendrier fiscal"
 }
 SELECT DISTINCT
-Year                                          AS fiscal_year,
-`Month Number`                                AS fiscal_month,
-` Month Name `                                 AS month_name,
-DATE(Year, `Month Number`, 1)                 AS period_date,
-UNIX_DATE(DATE(Year, `Month Number`, 1))      AS period_key
-FROM ${ref("raw_financials")}
-WHERE Year IS NOT NULL
+year                                        AS fiscal_year,
+month_number                                AS fiscal_month,
+month_name                                  AS month_name,
+DATE(year, month_number, 1)                 AS period_date,
+UNIX_DATE(DATE(year, month_number, 1))      AS period_key
+FROM ${ref("stg_financials")}
+WHERE year IS NOT NULL

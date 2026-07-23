@@ -1,0 +1,24 @@
+config {
+type: "view",
+schema: dataform.projectConfig.vars.dataset_reporting,
+name: "stg_financials",
+description: "Nettoyage des données brutes : espaces retirés, colonnes renommées, montants convertis en nombre"
+}
+SELECT
+TRIM(Segment)                                                                                             AS segment,
+TRIM(Country)                                                                                             AS country,
+TRIM(` Product `)                                                                                         AS product,
+TRIM(` Discount Band `)                                                                                   AS discount_band,
+COALESCE(SAFE_CAST(REPLACE(REPLACE(REPLACE(REPLACE(TRIM(` Units Sold `), '$', ''), ',', ''), '(', '-'), ')', '') AS FLOAT64), 0)          AS units_sold,
+COALESCE(SAFE_CAST(REPLACE(REPLACE(REPLACE(REPLACE(TRIM(` Manufacturing Price `), '$', ''), ',', ''), '(', '-'), ')', '') AS FLOAT64), 0) AS manufacturing_price,
+COALESCE(SAFE_CAST(REPLACE(REPLACE(REPLACE(REPLACE(TRIM(` Sale Price `), '$', ''), ',', ''), '(', '-'), ')', '') AS FLOAT64), 0)           AS sale_price,
+COALESCE(SAFE_CAST(REPLACE(REPLACE(REPLACE(REPLACE(TRIM(` Gross Sales `), '$', ''), ',', ''), '(', '-'), ')', '') AS FLOAT64), 0)          AS gross_sales,
+COALESCE(SAFE_CAST(REPLACE(REPLACE(REPLACE(REPLACE(TRIM(` Discounts `), '$', ''), ',', ''), '(', '-'), ')', '') AS FLOAT64), 0)            AS discounts,
+COALESCE(SAFE_CAST(REPLACE(REPLACE(REPLACE(REPLACE(TRIM(`  Sales `), '$', ''), ',', ''), '(', '-'), ')', '') AS FLOAT64), 0)               AS sales,
+COALESCE(SAFE_CAST(REPLACE(REPLACE(REPLACE(REPLACE(TRIM(` COGS `), '$', ''), ',', ''), '(', '-'), ')', '') AS FLOAT64), 0)                 AS cogs,
+COALESCE(SAFE_CAST(REPLACE(REPLACE(REPLACE(REPLACE(TRIM(` Profit `), '$', ''), ',', ''), '(', '-'), ')', '') AS FLOAT64), 0)               AS profit,
+Date                                                                                                       AS date,
+`Month Number`                                                                                             AS month_number,
+TRIM(` Month Name `)                                                                                       AS month_name,
+Year                                                                                                       AS year
+FROM ${ref("raw_financials")}

@@ -9,25 +9,22 @@ clusterBy: ["segment", "country_name", "product_name"]
 tags: ["reporting", "finance"]
 }
 SELECT
-f.Segment                                                  AS segment,
-f.Country                                                  AS country_name,
-FARM_FINGERPRINT(LOWER(f.Country))                         AS country_key,
-TRIM(f.` Product `)                                        AS product_name,
-FARM_FINGERPRINT(LOWER(TRIM(f.` Product `)))                AS product_key,
-f.Year                                                     AS fiscal_year,
-f.`Month Number`                                           AS fiscal_month,
-TRIM(f.` Month Name `)                                     AS month_name,
-DATE(f.Year, f.`Month Number`, 1)                          AS period_date,
-UNIX_DATE(DATE(f.Year, f.`Month Number`, 1))               AS period_key,
-COALESCE(SAFE_CAST(REPLACE(REPLACE(REPLACE(REPLACE(TRIM(f.` Units Sold `), '$', ''), ',', ''), '(', '-'), ')', '') AS FLOAT64), 0)  AS units_sold,
-COALESCE(SAFE_CAST(REPLACE(REPLACE(REPLACE(REPLACE(TRIM(f.` Gross Sales `), '$', ''), ',', ''), '(', '-'), ')', '') AS FLOAT64), 0) AS gross_sales,
-COALESCE(SAFE_CAST(REPLACE(REPLACE(REPLACE(REPLACE(TRIM(f.` Discounts `), '$', ''), ',', ''), '(', '-'), ')', '') AS FLOAT64), 0)  AS discounts,
-COALESCE(SAFE_CAST(REPLACE(REPLACE(REPLACE(REPLACE(TRIM(f.`  Sales `), '$', ''), ',', ''), '(', '-'), ')', '') AS FLOAT64), 0)     AS net_sales,
-COALESCE(SAFE_CAST(REPLACE(REPLACE(REPLACE(REPLACE(TRIM(f.` COGS `), '$', ''), ',', ''), '(', '-'), ')', '') AS FLOAT64), 0)       AS cost_of_goods,
-COALESCE(SAFE_CAST(REPLACE(REPLACE(REPLACE(REPLACE(TRIM(f.` Profit `), '$', ''), ',', ''), '(', '-'), ')', '') AS FLOAT64), 0)     AS profit,
-SAFE_DIVIDE(
-  SAFE_CAST(REPLACE(REPLACE(REPLACE(REPLACE(TRIM(f.` Profit `), '$', ''), ',', ''), '(', '-'), ')', '') AS FLOAT64),
-  SAFE_CAST(REPLACE(REPLACE(REPLACE(REPLACE(TRIM(f.`  Sales `), '$', ''), ',', ''), '(', '-'), ')', '') AS FLOAT64)
-)                                                           AS profit_margin
-FROM ${ref("raw_financials")} f
-WHERE f.`  Sales ` IS NOT NULL
+f.segment                                  AS segment,
+f.country                                  AS country_name,
+FARM_FINGERPRINT(LOWER(f.country))         AS country_key,
+f.product                                  AS product_name,
+FARM_FINGERPRINT(LOWER(f.product))         AS product_key,
+f.year                                     AS fiscal_year,
+f.month_number                             AS fiscal_month,
+f.month_name                               AS month_name,
+DATE(f.year, f.month_number, 1)            AS period_date,
+UNIX_DATE(DATE(f.year, f.month_number, 1)) AS period_key,
+f.units_sold                               AS units_sold,
+f.gross_sales                              AS gross_sales,
+f.discounts                                AS discounts,
+f.sales                                    AS net_sales,
+f.cogs                                     AS cost_of_goods,
+f.profit                                   AS profit,
+SAFE_DIVIDE(f.profit, f.sales)             AS profit_margin
+FROM ${ref("stg_financials")} f
+WHERE f.sales IS NOT NULL
