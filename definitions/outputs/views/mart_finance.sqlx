@@ -22,12 +22,12 @@ UNIX_DATE(DATE(f.Year, f.`Month Number`, 1))               AS period_key,
 COALESCE(SAFE_CAST(REPLACE(REPLACE(REPLACE(REPLACE(TRIM(f.` Units Sold `), '$', ''), ',', ''), '(', '-'), ')', '') AS FLOAT64), 0)  AS units_sold,
 COALESCE(SAFE_CAST(REPLACE(REPLACE(REPLACE(REPLACE(TRIM(f.` Gross Sales `), '$', ''), ',', ''), '(', '-'), ')', '') AS FLOAT64), 0) AS gross_sales,
 COALESCE(SAFE_CAST(REPLACE(REPLACE(REPLACE(REPLACE(TRIM(f.Discounts), '$', ''), ',', ''), '(', '-'), ')', '') AS FLOAT64), 0)     AS discounts,
-COALESCE(SAFE_CAST(REPLACE(REPLACE(REPLACE(REPLACE(TRIM(f.` Sales`), '$', ''), ',', ''), '(', '-'), ')', '') AS FLOAT64), 0)      AS net_sales,
+COALESCE(SAFE_CAST(REPLACE(REPLACE(REPLACE(REPLACE(TRIM(f.` Sales `), '$', ''), ',', ''), '(', '-'), ')', '') AS FLOAT64), 0)      AS net_sales,
 COALESCE(SAFE_CAST(REPLACE(REPLACE(REPLACE(REPLACE(TRIM(f.COGS), '$', ''), ',', ''), '(', '-'), ')', '') AS FLOAT64), 0)          AS cost_of_goods,
 COALESCE(SAFE_CAST(REPLACE(REPLACE(REPLACE(REPLACE(TRIM(f.Profit), '$', ''), ',', ''), '(', '-'), ')', '') AS FLOAT64), 0)        AS profit,
 SAFE_DIVIDE(
   SAFE_CAST(REPLACE(REPLACE(REPLACE(REPLACE(TRIM(f.Profit), '$', ''), ',', ''), '(', '-'), ')', '') AS FLOAT64),
-  SAFE_CAST(REPLACE(REPLACE(REPLACE(REPLACE(TRIM(f.` Sales`), '$', ''), ',', ''), '(', '-'), ')', '') AS FLOAT64)
+  SAFE_CAST(REPLACE(REPLACE(REPLACE(REPLACE(TRIM(f.` Sales `), '$', ''), ',', ''), '(', '-'), ')', '') AS FLOAT64)
 )                                                           AS profit_margin
 FROM ${ref("raw_financials")} f
-WHERE f.` Sales` IS NOT NULL
+WHERE f.` Sales ` IS NOT NULL
